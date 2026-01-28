@@ -1,39 +1,54 @@
 # Post Notion Sprint Summary from JIRA
 
-Script inputs: current sprint name or number
+Generate Notion-compatible markdown summaries of JIRA sprints.
 
-1. Connect to JIRA API
-2. Get the current Sprint
-3. Get list of all items in the sprint
-4. Draft a notion-compatible markdown message summarizing
+## Quickstart
 
-The list of tickets should be:
+### 1. Install dependencies
 
-1. Ordered by priority
-2. Categorized under their EPIC
+```bash
+npm install
+```
 
-Ticket for each text should include:
+### 2. Configure environment
 
-1. Ticket number, e.g. PL-534
-2. Title, e.g. "SPIKE: Investigate Excessive Connections on 4.0 Postgres"
-3. Assignee, e.g. "ahmed.mustafa"
-4. Priority, e.g. "High"
-5. Status, e.g. "To Do"
-6. Story Points, e.g. "8 Points"
+Copy `.env.example` to `.env` and fill in your JIRA credentials:
 
-List should be formatted like this:
+```bash
+cp .env.example .env
+```
 
-- [title of epic](URL) (Assignee: assignee)
-    - [title of story/task/sub-item](URL) | priority Priority | status | points Pts
-    - [title of story/task/sub-item](URL) | priority Priority | status | points Pts **if-carried-over**
+Required variables:
+- `JIRA_BASE_URL` - Your Atlassian URL (e.g., `https://yourcompany.atlassian.net`)
+- `JIRA_EMAIL` - Your JIRA account email
+- `JIRA_API_TOKEN` - [Generate an API token](https://id.atlassian.com/manage-profile/security/api-tokens)
+- `JIRA_BOARD_ID` - The board ID containing your sprints
 
-- If no epic exists for a story, put it at the root level.
-- If item was part of previous sprint, mark as **Carried Over**
+### 3. Run the script
 
-Example:
+```bash
+# Generate summary for a specific sprint
+npx tsx src/index.ts --sprint "Sprint 15: Kintai"
 
-- [EPIC: launch new feature](https://launchgood.atlassian.net/browse/PL-785)
-    - [New Feature: implement widget xyz](https://launchgood.atlassian.net/browse/PL-786) | High Priority | To Do | 5 Pts
-    - [New Feature: do other thing foobar](https://launchgood.atlassian.net/browse/PL-786) | High Priority | To Do | 8 Pts
-- [fix problem with foodangle](https://launchgood.atlassian.net/browse/PL-785) | Med Priority | In Progress | 3 Pts **Carried Over**
+# List all available sprints
+npx tsx src/index.ts --list-sprints
 
+# Specify custom output file
+npx tsx src/index.ts --sprint "Sprint 15" --output my-summary.md
+
+# Exclude close-of-sprint section
+npx tsx src/index.ts --sprint "Sprint 15" --no-close
+
+# Include "Won't Do" items (excluded by default)
+npx tsx src/index.ts --sprint "Sprint 15" --include-wont-do
+```
+
+### CLI Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--sprint, -s` | Sprint name to generate summary for | (required) |
+| `--output, -o` | Output file path | `sprint-summary-{sprint-name}.md` |
+| `--list-sprints, -l` | List all sprints on the board | `false` |
+| `--close` | Include close-of-previous-sprint section | `true` |
+| `--include-wont-do` | Include items with "Won't Do" status | `false` |
